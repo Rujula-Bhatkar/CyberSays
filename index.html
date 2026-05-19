@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSays</title>
+    <style>
+        :root {
+            /* Cyberpunk Theme Variables */
+            --bg-color: #08080a;
+            --text-color: #e0e0e0;
+            --neon-border: #1a1a24;
+            --panel-bg: #0c0c12;
+            --title-color: #fff;
+            --title-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
+            --score-color: #0ff;
+            --score-shadow: 0 0 8px #0ff;
+            --status-color: #ff00ff;
+            --status-shadow: 0 0 8px #ff00ff;
+            --btn-border: #0ff;
+            --btn-bg: transparent;
+            --btn-color: #fff;
+            --btn-shadow: 0 0 15px #0ff, inset 0 0 15px #0ff;
+            --btn-hover-bg: #0ff;
+            --btn-hover-color: #000;
+            --btn-hover-shadow: 0 0 25px #0ff, inset 0 0 25px #0ff;
+            --panel-shadow: inset 0 0 15px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5);
+            --panel-active-shadow-inset: rgba(255,255,255,0.5);
+            --glitch-1: #3a0000;
+            --glitch-2: #08080a;
+            --glitch-3: #4a0000;
+            --font-family: 'Courier New', Courier, monospace;
+
+            /* Panel Base Colors */
+            --p-0: #00ffff;
+            --p-1: #ff00ff;
+            --p-2: #39ff14;
+            --p-3: #ffff00;
+            --p-4: #ff1493;
+            --p-5: #1e90ff;
+            --p-6: #8a2be2;
+            --p-7: #ff4500;
+            --p-8: #ff003c;
+            
+            /* Status text specific states */
+            --status-transmit: #ff00ff;
+            --status-turn: #39ff14;
+            --status-fail: #ff0000;
+            --status-success: #00ffff;
+        }
+
+        [data-theme="pastel"] {
+            /* Pastel Theme Variables */
+            --bg-color: #fafafa;
+            --text-color: #333333;
+            --neon-border: #ddd;
+            --panel-bg: #ffffff;
+            --title-color: #ff66c4;
+            --title-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            --score-color: #5ce1e6;
+            --score-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            --status-color: #8c52ff;
+            --status-shadow: none;
+            --btn-border: #cb6ce6;
+            --btn-bg: #ffffff;
+            --btn-color: #cb6ce6;
+            --btn-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+            --btn-hover-bg: #cb6ce6;
+            --btn-hover-color: #ffffff;
+            --btn-hover-shadow: 3px 3px 12px rgba(0,0,0,0.15);
+            --panel-shadow: 4px 4px 10px rgba(0,0,0,0.05), -4px -4px 10px #ffffff;
+            --panel-active-shadow-inset: rgba(255,255,255,1);
+            --glitch-1: #ffcfdf;
+            --glitch-2: #fafafa;
+            --glitch-3: #fcd5ce;
+            --font-family: 'Quicksand', 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+
+            /* Panel Pastel Colors */
+            --p-0: #5ce1e6;
+            --p-1: #ff91e4;
+            --p-2: #6fedb7;
+            --p-3: #ffde59;
+            --p-4: #ff66c4;
+            --p-5: #8c52ff;
+            --p-6: #cb6ce6;
+            --p-7: #ff914d;
+            --p-8: #ff5757;
+
+            /* Status text specific states */
+            --status-transmit: #cb6ce6;
+            --status-turn: #6fedb7;
+            --status-fail: #ff5757;
+            --status-success: #5ce1e6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        /* Toggle Switch CSS */
+        .theme-switch-wrapper {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            display: flex;
+            align-items: center;
+            z-index: 100;
+        }
+        .theme-switch-wrapper em {
+            margin-left: 12px;
+            font-size: 1rem;
+            color: var(--text-color);
+            font-style: normal;
+            font-weight: bold;
+            transition: color 0.5s ease;
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 30px;
+            position: relative;
+            width: 54px;
+        }
+        .theme-switch input {
+            display:none;
+        }
+        .slider {
+            background-color: #333;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+        }
+        .slider:before {
+            background-color: #fff;
+            bottom: 3px;
+            content: "";
+            height: 24px;
+            left: 4px;
+            position: absolute;
+            transition: .4s;
+            width: 24px;
+        }
+        input:checked + .slider {
+            background-color: #b5ead7;
+        }
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+        .slider.round {
+            border-radius: 34px;
+        }
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: var(--title-shadow);
+            color: var(--title-color);
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        #status-container {
+            height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        #score {
+            font-size: 1.5rem;
+            color: var(--score-color);
+            text-shadow: var(--score-shadow);
+            margin: 0;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+
+        #status {
+            font-size: 1.2rem;
+            margin: 8px 0 0 0;
+            height: 1.5rem;
+            color: var(--status-color);
+            text-shadow: var(--status-shadow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            grid-template-rows: repeat(3, 110px);
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--neon-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            box-shadow: var(--panel-shadow);
+            opacity: 0.8;
+            touch-action: manipulation; /* Prevent double tap zoom */
+        }
+
+        .panel:active {
+            transform: scale(0.95);
+        }
+
+        .p-0 { --p-color: var(--p-0); }
+        .p-1 { --p-color: var(--p-1); }
+        .p-2 { --p-color: var(--p-2); }
+        .p-3 { --p-color: var(--p-3); }
+        .p-4 { --p-color: var(--p-4); }
+        .p-5 { --p-color: var(--p-5); }
+        .p-6 { --p-color: var(--p-6); }
+        .p-7 { --p-color: var(--p-7); }
+        .p-8 { --p-color: var(--p-8); }
+
+        .panel.active {
+            opacity: 1;
+            background-color: var(--p-color);
+            border-color: var(--p-color);
+            box-shadow: 0 0 20px var(--p-color), 0 0 40px var(--p-color), inset 0 0 20px var(--panel-active-shadow-inset);
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: bold;
+            color: var(--btn-color);
+            background: var(--btn-bg);
+            border: 2px solid var(--btn-border);
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            box-shadow: var(--btn-shadow);
+            transition: all 0.2s ease-in-out;
+            position: absolute;
+            bottom: 5vh;
+        }
+
+        #start-btn:hover {
+            background-color: var(--btn-hover-bg);
+            color: var(--btn-hover-color);
+            box-shadow: var(--btn-hover-shadow);
+            transform: translateY(-2px);
+        }
+
+        body.glitch-effect {
+            animation: bg-glitch 0.15s infinite;
+        }
+
+        @keyframes bg-glitch {
+            0% { background-color: var(--glitch-1); }
+            33% { background-color: var(--glitch-2); }
+            66% { background-color: var(--glitch-3); }
+            100% { background-color: var(--glitch-2); }
+        }
+
+        @media (max-width: 500px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 85px);
+                grid-template-rows: repeat(3, 85px);
+                gap: 12px;
+            }
+            h1 { font-size: 2.2rem; }
+            .theme-switch-wrapper {
+                top: 15px;
+                right: 15px;
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="theme-checkbox">
+            <input type="checkbox" id="theme-checkbox" />
+            <div class="slider round"></div>
+        </label>
+        <em>Pastel Mode</em>
+    </div>
+
+    <h1>CyberSays</h1>
+    
+    <div id="status-container">
+        <p id="score">Score: 0</p>
+        <p id="status">Awaiting Input...</p>
+    </div>
+
+    <div class="grid-container">
+        <div class="panel p-0" id="panel-0" data-index="0"></div>
+        <div class="panel p-1" id="panel-1" data-index="1"></div>
+        <div class="panel p-2" id="panel-2" data-index="2"></div>
+        <div class="panel p-3" id="panel-3" data-index="3"></div>
+        <div class="panel p-4" id="panel-4" data-index="4"></div>
+        <div class="panel p-5" id="panel-5" data-index="5"></div>
+        <div class="panel p-6" id="panel-6" data-index="6"></div>
+        <div class="panel p-7" id="panel-7" data-index="7"></div>
+        <div class="panel p-8" id="panel-8" data-index="8"></div>
+    </div>
+
+    <button id="start-btn">PLAY</button>
+
+    <script>
+        const panels = document.querySelectorAll('.panel');
+        const startBtn = document.getElementById('start-btn');
+        const statusText = document.getElementById('status');
+        const scoreText = document.getElementById('score');
+        const themeToggle = document.getElementById('theme-checkbox');
+
+        // Theme Toggle Logic
+        themeToggle.addEventListener('change', function(e) {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'pastel');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+        });
+
+        let sequence = [];
+        let playerSequence = [];
+        let score = 0;
+        let isPlayerTurn = false;
+        let isGameOver = false;
+
+        const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        function playSound(index) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                
+                const baseFreq = 220;
+                osc.frequency.value = baseFreq * Math.pow(1.1, index);
+                
+                // Adjust synth type based on theme!
+                const isPastel = document.documentElement.getAttribute('data-theme') === 'pastel';
+                if (isPastel) {
+                    osc.type = 'sine'; // Softer sound for pastel theme
+                } else {
+                    osc.type = index % 2 === 0 ? 'square' : 'sawtooth'; // Harsh cyberpunk sound
+                }
+                
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                
+                gainNode.gain.setValueAtTime(isPastel ? 0.1 : 0.05, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        function playErrorSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                
+                osc.frequency.setValueAtTime(100, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.5);
+                
+                const isPastel = document.documentElement.getAttribute('data-theme') === 'pastel';
+                osc.type = isPastel ? 'triangle' : 'sawtooth';
+                
+                osc.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                
+                gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } catch (e) {}
+        }
+
+        async function flashPanel(index) {
+            const panel = document.getElementById(`panel-${index}`);
+            if (!panel) return;
+            
+            panel.classList.add('active');
+            playSound(index);
+            await wait(350);
+            panel.classList.remove('active');
+        }
+
+        async function playSequence() {
+            isPlayerTurn = false;
+            statusText.textContent = "System Transmitting...";
+            statusText.style.color = "var(--status-transmit)";
+            statusText.style.textShadow = "0 0 8px var(--status-transmit)";
+            
+            await wait(800);
+
+            for (let i = 0; i < sequence.length; i++) {
+                await flashPanel(sequence[i]);
+                await wait(250);
+            }
+            
+            isPlayerTurn = true;
+            statusText.textContent = "Your Turn";
+            statusText.style.color = "var(--status-turn)";
+            statusText.style.textShadow = "0 0 8px var(--status-turn)";
+            playerSequence = [];
+        }
+
+        function nextRound() {
+            scoreText.textContent = `Score: ${score}`;
+            const nextPanel = Math.floor(Math.random() * 9);
+            sequence.push(nextPanel);
+            playSequence();
+        }
+
+        function gameOver() {
+            isGameOver = true;
+            isPlayerTurn = false;
+            playErrorSound();
+            statusText.innerHTML = `SYSTEM FAILURE!`;
+            statusText.style.color = "var(--status-fail)";
+            statusText.style.textShadow = "0 0 15px var(--status-fail)";
+            
+            startBtn.textContent = 'Reboot System';
+            startBtn.style.display = 'block';
+            document.body.classList.add('glitch-effect');
+            
+            panels.forEach(p => {
+                p.style.borderColor = "var(--status-fail)";
+                p.style.boxShadow = "inset 0 0 20px var(--status-fail)";
+            });
+        }
+
+        panels.forEach((panel) => {
+            panel.addEventListener('click', async (e) => {
+                if (!isPlayerTurn || isGameOver) return;
+                
+                const index = parseInt(panel.getAttribute('data-index'));
+                
+                flashPanel(index);
+                playerSequence.push(index);
+                
+                const currentIndex = playerSequence.length - 1;
+                
+                if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                    gameOver();
+                    return;
+                }
+                
+                if (playerSequence.length === sequence.length) {
+                    isPlayerTurn = false;
+                    score++;
+                    statusText.textContent = "Sequence Accepted";
+                    statusText.style.color = "var(--status-success)";
+                    statusText.style.textShadow = "0 0 8px var(--status-success)";
+                    
+                    setTimeout(nextRound, 1000);
+                }
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            sequence = [];
+            playerSequence = [];
+            score = 0;
+            isGameOver = false;
+            
+            document.body.classList.remove('glitch-effect');
+            startBtn.style.display = 'none';
+            scoreText.textContent = `Score: ${score}`;
+            
+            panels.forEach(p => {
+                p.style.borderColor = "";
+                p.style.boxShadow = "";
+            });
+
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                const ctx = new AudioContext();
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+            }
+
+            nextRound();
+        });
+    </script>
+</body>
+</html>
